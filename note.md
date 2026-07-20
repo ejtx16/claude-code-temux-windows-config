@@ -1,1 +1,1 @@
-Run verify.sh inside claude code for then check if the configs are correct.
+Run verify.sh inside claude code then check if the configs are correct.
