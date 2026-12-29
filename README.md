@@ -1,103 +1,147 @@
-# Claude Code tmux Workspace — Windows
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
+  <img src="assets/banner-light.png" width="100%" alt="trio: tmux run in one. A hand-drawn puzzle cube with a terminal prompt on each of its three faces.">
+</picture>
 
-Four Claude Code sessions side by side in one terminal, with mouse-select copy
-straight to the Windows clipboard. One command — `t` — opens all four panes in
-your current project folder.
+# trio: tmux run in one
+
+**trio** is short for "**t**mux **r**un **i**n **o**ne". It opens four Claude Code
+sessions in one terminal: one tests, one plans, one codes, one writes docs. Type `t` in
+your project to start, and trio passes the work from pane to pane.
+
+Works on Windows (through WSL) and macOS. You need a Claude account.
+
+## 1. Install
+
+**Windows** 11, or 10 build 19041 or later. Never used WSL? Run `wsl --install` in an
+admin PowerShell and reboot first. Then, in PowerShell in this folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\bootstrap-windows.ps1
+```
+
+Already use Ubuntu in WSL? Add `-WslUser <name>` to the end, with your Linux username
+(run `wsl whoami` to see it). Without it, the installer makes a new user named after
+your Windows account.
+
+**macOS**, in this folder:
+
+```bash
+bash setup.sh
+```
+
+This installs what is missing: tmux, Claude Code, and Rust to build trio. It takes a
+few minutes. Run it again any time to update. Don't move this folder afterwards,
+because your config links to it.
+
+## 2. Start
+
+```bash
+cd your-project     # on Windows, run wsl first
+t
+```
+
+Your project must be a git repo with at least one commit. In a folder without git, `t`
+opens four plain Claude panes instead.
+
+The first time, each pane asks if you trust the folder. Choose Yes in all four.
+
+## 3. Build something
+
+In any pane, type:
 
 ```
-┌─────────────────────┬─────────────────────┐
-│ 0: claude           │ 1: claude           │
-│    (default effort) │    (default effort) │
-├─────────────────────┼─────────────────────┤
-│ 2: claude           │ 3: claude           │
-│    (medium effort)  │    (low effort)     │
-└─────────────────────┴─────────────────────┘
+/t:feature add dark mode
 ```
 
-It all runs inside WSL (Ubuntu). The installer sets up tmux, zsh, and Claude Code
-for you — nothing to configure by hand.
+Plan, code, test and docs take turns. If a pane asks a question, answer it there. When
+it's done, look the work over, then type `/t:merge` to bring it into your branch.
 
----
+## Commands
 
-## Before you start
+In a Claude pane:
 
-- **Windows 10 (build 19041+) or Windows 11**, 64-bit. Check with `winver`.
-- **WSL 2**. Already on if you use Docker Desktop or have run `wsl --install`.
-  On a fresh PC: run `wsl --install` in an **admin** PowerShell, then reboot once.
-- **~2 GB free disk** and an **internet connection** (first run downloads Ubuntu).
-- **A Claude account** (Pro/Max/Team or API). If Claude Code is already signed in
-  on Windows, the installer reuses that login inside WSL — no second sign-in.
-- **Windows Terminal** recommended (renders colors and mouse best). Free on the
-  Microsoft Store.
-
-You do **not** need Docker, Git, or an existing tmux/zsh — the installer adds them.
-
----
-
-## Setup (3 steps)
-
-1. Copy this folder anywhere on your PC (e.g. your Desktop).
-2. Open **PowerShell in this folder** and run:
-
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File .\bootstrap-windows.ps1
-   ```
-
-   It creates a Linux user named after your Windows account automatically.
-   To pick your own name or a different distro:
-   `... .\bootstrap-windows.ps1 -WslUser myname -Distro Ubuntu-24.04`
-
-3. Wait for `Done.` (first run takes a few minutes). Then open a terminal:
-
-   ```
-   wsl                       # lands you in Ubuntu
-   cd /mnt/c/Users/you/path/to/project
-   t                         # opens the 4-pane Claude workspace
-   ```
-
-First `claude` run may ask you to sign in once and pick a color theme — normal.
-
----
-
-## Daily use
-
-- **`t`** — new 4-pane Claude session in the current folder. Run it again for
-  another project; sessions run side by side.
-- **`tmux ls`** — list sessions. **`tmux attach -t <name>`** — reattach (sessions
-  survive closing the window).
-
-**Mouse:** drag-select copies to the Windows clipboard (green `✓ copied` banner);
-double-click a word, triple-click a line; scroll wheel scrolls history.
-
-**Keys** (tmux prefix is `Ctrl-b`):
-
-| Keys | Does |
+| Type | To |
 |---|---|
-| `Alt` + arrow | Move between panes |
-| `Ctrl-b` `z` | Zoom a pane full-screen (again to undo) |
-| `Ctrl-b` `d` | Detach (session keeps running) |
+| `/t:feature <what>` | plan, code, test and document something new |
+| `/t:bugfix <bug>` | find the cause, fix it, check the fix |
+| `/t:chore <task>` | do a simple task, then check it |
+| `/t:go` | build the plan you agreed in this pane |
+| `/t:plan` `/t:code` `/t:test` `/t:docs` | hand this conversation to that pane; `plan` needs a task after it |
+| `/t:merge` | bring all the work into your branch |
+| `/t:next` | continue a paused workflow |
+| `/t:stop` | end the workflow, keep finished work |
+| `/t:quit` | close the panes, keep the work |
+| `/t:help` | list all commands |
 
-When Claude exits in a pane, you get a shell prompt — type `claude` to restart it.
+In a terminal:
 
----
+| Type | To |
+|---|---|
+| `t` | open the panes, or come back to them |
+| `t stop` | close the panes, keep the work |
+| `t check` | see where each pane is working |
+| `t clean` | remove trio's folders and branches; refuses if work isn't merged |
+| `t new <name>` | make your own workflow, saved in `.claude/trio/` |
+| `cwork` | open four plain panes without trio |
 
-## Fix common issues
+## Keys
 
-- **`command not found: claude`** — re-run the installer.
-- **Copy banner shows but clipboard is empty** — test `echo hi | ~/.claude/bin/clip`,
-  paste in Notepad. If empty, run `wsl --shutdown` and retry.
-- **`apt` can't resolve `archive.ubuntu.com`** — a WSL DNS quirk; the installer
-  fixes it. Re-run the installer if it comes back.
-- **Scripts error with `\r: command not found`** — the files got Windows line
-  endings. Keep this folder out of a CRLF-converting Git checkout.
-- **Check everything:** `wsl bash < verify.sh` (from this folder) → runs 10 tests.
+| Press | To |
+|---|---|
+| `Alt` + arrow | move between panes |
+| `Ctrl+b`, then `0` to `3` | jump to Test, Plan, Code or Docs |
+| `Ctrl+b`, then `z` | make a pane full screen, or undo it |
+| `Ctrl+b`, then `d` | leave; everything keeps running |
+| Drag, or double-click a word | copy it |
 
----
+On macOS, `Alt` is `Option`. Turn on "Use Option as Meta key" in Terminal's keyboard
+settings.
+
+## Where the work goes
+
+Each pane works in its own copy of your project (a git worktree), in a folder next to
+it called `<project>-trio`. Your own files don't change until `/t:merge`.
+
+- Each copy needs its own `npm install` or similar.
+- Files git ignores, like `.env`, aren't copied. List the ones you need in a
+  `.worktreeinclude` file before the first `t`.
+- Want all panes in one folder? Run `t stop`, then `t worktrees off`.
+- On Windows, projects in the Linux home folder (`~/my-app`) run much faster than
+  ones under `/mnt/c`.
+
+## Settings
+
+Optional. Add to `~/.zshrc`, open a new terminal, then run `t stop` and `t`.
+
+| Line | Effect |
+|---|---|
+| `export TRIO_THEME=raiju` | darker navy colors; `off` keeps your own |
+| `export TRIO_MODELS=roles` | a different Claude model for each pane |
+| `export TRIO_CODE_MODEL=...` | the model for one pane; also `TEST`, `PLAN`, `DOCS` |
+| `export TRIO_CODE_EFFORT=...` | the effort for one pane, same names |
+| `export TRIO_STATUS=off` | your own Claude Code status line |
+
+## Problems?
+
+| Problem | Fix |
+|---|---|
+| Not sure what's wrong | macOS: `bash verify.sh`. Windows, in PowerShell here: `cmd /c "wsl bash < verify.sh"` |
+| `command not found: t` | open a new terminal, or run the install again |
+| Workflow says `paused` | read the reason in the pane, fix it, type `/t:next` |
+| Copy doesn't work on Windows | run `wsl --shutdown`, then try again |
 
 ## Uninstall
 
-```powershell
-wsl --unregister Ubuntu-24.04    # removes the Ubuntu distro and everything in it
-```
+Run `t clean` in each project first.
 
-Nothing else to clean up — this folder is self-contained.
+- **Windows:** `wsl --unregister Ubuntu-24.04`. This deletes that Ubuntu **and every
+  file in it**, including any projects you keep there.
+- **macOS:** delete `~/.tmux.conf`, `~/.claude/bin/clip` and `~/.local/bin/trio`, and
+  remove the `trio` lines from `~/.zshrc`.
+
+---
+
+How trio works inside: [trio/SPEC.md](trio/SPEC.md). Colors:
+[Ariake Dark](https://github.com/a-wart/ariake-dark), based on the
+[Atom theme](https://github.com/pathtrk/ariake-dark-syntax) by pathtrk (MIT).

@@ -2,8 +2,8 @@
 #
 # What it does (idempotent — safe to re-run):
 #   1. Installs the Ubuntu-24.04 WSL distro (if missing) and sets it as default
-#   2. Root provisioning: DNS fix, tmux/zsh/curl packages, user account
-#   3. User provisioning: Claude Code install, credential reuse, config symlinks
+#   2. Root provisioning: DNS fix, packages (tmux, zsh, git, a C linker), user account
+#   3. setup.sh, the same script macOS uses: Claude Code, trio, config symlinks
 #   4. Verifies tmux + claude + clipboard
 #
 # Run from this folder in PowerShell:
@@ -73,11 +73,13 @@ if ($rootRc -ne 0) { throw "root provisioning failed" }
 # restart distro so wsl.conf (default user, systemd) takes effect
 wsl --terminate $distro 2>$null | Out-Null
 
-# --- 3. user provisioning (claude, credentials, config links) ---
+# --- 3. user provisioning (claude, trio, credentials, config links) ---
 Write-Host "== user provisioning..."
-$template  = Get-Content -Raw "$here\provision-user.sh"
-$rendered  = $template.Replace('__REPO__', $repoWsl).Replace('__WINHOME__', $winHomeWsl)
-$tmp       = Join-Path $env:TEMP 'provision-user.rendered.sh'
+# setup.sh arrives on stdin, so tell it where this folder and the Windows home are.
+function Quote-Sh([string]$s) { return "'" + $s.Replace("'", "'\''") + "'" }
+$vars      = "export SETUP_DIR=$(Quote-Sh $repoWsl) WINHOME=$(Quote-Sh $winHomeWsl)`n"
+$rendered  = $vars + (Get-Content -Raw -Encoding UTF8 "$here\setup.sh")
+$tmp       = Join-Path $env:TEMP 'setup.rendered.sh'
 [System.IO.File]::WriteAllText($tmp, $rendered.Replace("`r`n", "`n"))
 cmd /c "wsl -d $distro -u $user bash < ""$tmp"""
 if ($LASTEXITCODE -ne 0) { throw "user provisioning failed" }
