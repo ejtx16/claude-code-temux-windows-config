@@ -6,8 +6,8 @@
 <title>trio banner</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=block">
 <style>
-:root,[data-theme="light"]{--ink:#17171c;--body:#565b63;--card:#f0efea;--violet:#5b3cc4;--vtint:#f4f0fe}
-[data-theme="dark"]{--ink:#f1f0ec;--body:#b4b7bd;--card:#1d1d23;--violet:#b9a6ff;--vtint:#221c38}
+:root,[data-theme="light"]{--bg:#fcfcfa;--ink:#17171c;--body:#565b63;--card:#f0efea;--violet:#5b3cc4}
+[data-theme="dark"]{--bg:#121216;--ink:#f1f0ec;--body:#b4b7bd;--card:#1d1d23;--violet:#b9a6ff}
 html,body{margin:0;background:transparent;overflow:hidden}
 svg{display:block;width:1280px;height:420px}
 text{font-family:'DM Sans',Arial,sans-serif;fill:var(--ink)}
@@ -15,7 +15,7 @@ text{font-family:'DM Sans',Arial,sans-serif;fill:var(--ink)}
 .means{font-size:48px;letter-spacing:-.8px;fill:var(--body)}
 .means tspan{font-weight:700;fill:var(--ink)}
 path{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-.lead path{stroke:var(--violet)}
+.split path{stroke:var(--violet);stroke-width:5}
 </style>
 <svg viewBox="0 0 1280 420" role="img" aria-label="trio: tmux run in one">
   <rect width="1280" height="420" rx="28" fill="var(--card)"/>
@@ -43,23 +43,32 @@ function circle(g, x, y, r, fill, a) {
     + `C${x - k} ${y + r} ${x - r} ${y + k} ${x - r} ${y}C${x - r} ${y - k} ${x - k} ${y - r} ${x} ${y - r}`, fill, a);
 }
 
-// One terminal window. (px, py) is where its >_ prompt sits, k is the prompt size.
-function terminal(x, y, w, h, bar, px, py, k, fill, cls = '') {
-  const g = document.createElementNS(NS, 'g');
-  g.setAttribute('class', cls);
-  document.getElementById('art').appendChild(g);
-  const r = 18, R = x + w, B = y + h, q = r * .45;
-  sketch(g, `M${x + r} ${y}C${x + w * .35} ${y} ${x + w * .65} ${y} ${R - r} ${y}C${R - q} ${y} ${R} ${y + q} ${R} ${y + r}`
-    + `C${R} ${y + h * .35} ${R} ${y + h * .65} ${R} ${B - r}C${R} ${B - q} ${R - q} ${B} ${R - r} ${B}`
-    + `C${x + w * .65} ${B} ${x + w * .35} ${B} ${x + r} ${B}C${x + q} ${B} ${x} ${B - q} ${x} ${B - r}`
-    + `C${x} ${y + h * .65} ${x} ${y + h * .35} ${x} ${y + r}C${x} ${y + q} ${x + q} ${y} ${x + r} ${y}`, fill);
-  sketch(g, `M${x + 1} ${y + bar}C${x + w * .3} ${y + bar} ${x + w * .7} ${y + bar} ${R - 1} ${y + bar}`);
-  [0, 1, 2].forEach(i => circle(g, x + 24 + i * 20, y + bar / 2, 4.5, '', .7));
-  sketch(g, `M${px} ${py}L${px + 26 * k} ${py + 22 * k}L${px} ${py + 44 * k}`, '', 1.2);
-  sketch(g, `M${px + 38 * k} ${py + 46 * k}L${px + 76 * k} ${py + 46 * k}`, '', 1.2);
+// The mark: one terminal, three panes, and the split between them is a letter T.
+const group = cls => { const g = document.createElementNS(NS, 'g'); g.setAttribute('class', cls); return document.getElementById('art').appendChild(g); };
+// A pane with its own radius for each corner: top left, top right, bottom right, bottom left.
+function pane(x, y, w, h, [a, b, c, d]) {
+  const g = group('pane'), R = x + w, B = y + h, q = .45;
+  sketch(g, `M${x + a} ${y}C${x + w * .35} ${y} ${x + w * .65} ${y} ${R - b} ${y}C${R - b * q} ${y} ${R} ${y + b * q} ${R} ${y + b}`
+    + `C${R} ${y + h * .4} ${R} ${y + h * .6} ${R} ${B - c}C${R} ${B - c * q} ${R - c * q} ${B} ${R - c} ${B}`
+    + `C${x + w * .65} ${B} ${x + w * .35} ${B} ${x + d} ${B}C${x + d * q} ${B} ${x} ${B - d * q} ${x} ${B - d}`
+    + `C${x} ${y + h * .6} ${x} ${y + h * .4} ${x} ${y + a}C${x} ${y + a * q} ${x + a * q} ${y} ${x + a} ${y}`, 'var(--bg)');
+  return g;
 }
-terminal(712, 72, 236, 206, 36, 738, 146, .82, 'var(--card)');
-terminal(972, 72, 236, 206, 36, 1116, 146, .82, 'var(--card)');
-terminal(822, 122, 276, 226, 42, 884, 212, 1.75, 'var(--vtint)', 'lead'); // the lead, in front
+function prompt(g, x, y, k) { // >_ centred on x, y
+  x -= 38 * k; y -= 23 * k;
+  sketch(g, `M${x} ${y}L${x + 26 * k} ${y + 22 * k}L${x} ${y + 44 * k}`, '', 1.2);
+  sketch(g, `M${x + 38 * k} ${y + 46 * k}L${x + 76 * k} ${y + 46 * k}`, '', 1.2);
+}
+const L = 786, TOP = 46, W = 348, H = 328, BAR = 32, GAP = 13, big = 40, small = 12;
+const cx = L + W / 2, barY = TOP + 122 + GAP, low = barY + BAR + GAP, lowW = (W - BAR) / 2 - GAP, lowH = TOP + H - low;
+let g = pane(L, TOP, W, 122, [big, big, small, small]);
+[0, 1, 2].forEach(i => circle(g, L + W - 88 + i * 24, TOP + 36, 5.5, '', .7));
+prompt(g, L + lowW / 2, TOP + 64, 1.1);
+prompt(pane(L, low, lowW, lowH, [small, small, small, big]), L + lowW / 2, low + lowH / 2, 1.1);
+prompt(pane(L + W - lowW, low, lowW, lowH, [small, small, big, small]), L + W - lowW / 2, low + lowH / 2, 1.1);
+const l = cx - BAR / 2, r = cx + BAR / 2, e = barY + BAR, end = TOP + H;
+sketch(group('split'), `M${L + 4} ${barY}C${L + W * .35} ${barY} ${L + W * .65} ${barY} ${L + W - 4} ${barY}L${L + W - 4} ${e}`
+  + `C${L + W * .8} ${e} ${r + 40} ${e} ${r} ${e}C${r} ${e + 50} ${r} ${end - 50} ${r} ${end}L${l} ${end}`
+  + `C${l} ${end - 50} ${l} ${e + 50} ${l} ${e}C${l - 40} ${e} ${L + W * .2} ${e} ${L + 4} ${e}Z`, 'var(--violet)');
 </script>
 </html>
