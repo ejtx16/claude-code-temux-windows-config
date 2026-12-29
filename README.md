@@ -1,16 +1,13 @@
-# Claude Code tmux Workspace
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
+  <img src="assets/banner-light.png" width="100%" alt="trio: tmux run in one. Type t to open one terminal with four panes: test, plan, code and docs.">
+</picture>
 
-Four Claude Code sessions in one terminal: one tests, one plans, one codes, one
-writes docs. Type `t` in your project to open them. **trio**, the small app in this
-repo, passes the work from pane to pane.
+# trio: tmux run in one
 
-```
-┌ 0 TEST ──────────┬ 1 PLAN ──────────┐
-│ tests the result │ writes the spec  │
-├ 2 CODE ──────────┼ 3 DOCS ──────────┤
-│ builds it        │ updates the docs │
-└──────────────────┴──────────────────┘
-```
+**trio** is short for "**t**mux **r**un **i**n **o**ne". It opens four Claude Code
+sessions in one terminal: one tests, one plans, one codes, one writes docs. Type `t` in
+your project to start, and trio passes the work from pane to pane.
 
 Works on Windows (through WSL) and macOS. You need a Claude account.
 
