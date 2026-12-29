@@ -37,36 +37,29 @@ function sketch(g, d, fill, a = 1.6) {
   const shaky = () => d.replace(/-?\d+(\.\d+)?/g, n => (+n + j(a)).toFixed(1));
   add(shaky() + shaky());
 }
-function circle(g, x, y, r, fill) {
+function circle(g, x, y, r, fill, a) {
   const k = r * .552;
   sketch(g, `M${x} ${y - r}C${x + k} ${y - r} ${x + r} ${y - k} ${x + r} ${y}C${x + r} ${y + k} ${x + k} ${y + r} ${x} ${y + r}`
-    + `C${x - k} ${y + r} ${x - r} ${y + k} ${x - r} ${y}C${x - r} ${y - k} ${x - k} ${y - r} ${x} ${y - r}`, fill);
+    + `C${x - k} ${y + r} ${x - r} ${y + k} ${x - r} ${y}C${x - r} ${y - k} ${x - k} ${y - r} ${x} ${y - r}`, fill, a);
 }
 
-const FLOOR = 358;
-// One singer with a microphone. s is the size, top is the top of the head.
-function singer(x, top, s, fill, cls = '') {
+// One terminal window. (px, py) is where its >_ prompt sits, k is the prompt size.
+function terminal(x, y, w, h, bar, px, py, k, fill, cls = '') {
   const g = document.createElementNS(NS, 'g');
   g.setAttribute('class', cls);
   document.getElementById('art').appendChild(g);
-  const r = 31 * s, neck = top + 2 * r + 5, w = 72 * s, leg = 36 * s, arm = neck + 62 * s, hip = neck + 112 * s;
-  sketch(g, `M${x - leg} ${FLOOR}C${x - leg} ${FLOOR - 30} ${x - leg} ${hip + 60} ${x - leg} ${hip + 44}`
-    + `C${x - leg} ${hip + 16} ${x - w} ${hip + 16} ${x - w} ${hip - 14}C${x - w} ${hip - 30} ${x - w} ${arm + 12} ${x - w} ${arm}`
-    + `C${x - w} ${neck + 22 * s} ${x - 40 * s} ${neck} ${x} ${neck}C${x + 40 * s} ${neck} ${x + w} ${neck + 22 * s} ${x + w} ${arm}`
-    + `C${x + w} ${arm + 12} ${x + w} ${hip - 30} ${x + w} ${hip - 14}C${x + w} ${hip + 16} ${x + leg} ${hip + 16} ${x + leg} ${hip + 44}`
-    + `C${x + leg} ${hip + 60} ${x + leg} ${FLOOR - 30} ${x + leg} ${FLOOR}`, fill);
-  circle(g, x, top + r, r, fill);
-  // microphone and stand
-  const m = neck + 28 * s, b = 13 * s, h = 44 * s;
-  sketch(g, `M${x - b} ${m + b}C${x - b} ${m - 4} ${x + b} ${m - 4} ${x + b} ${m + b}C${x + b} ${m + b + 6} ${x + b} ${m + h - b - 6} ${x + b} ${m + h - b}`
-    + `C${x + b} ${m + h + 4} ${x - b} ${m + h + 4} ${x - b} ${m + h - b}C${x - b} ${m + h - b - 6} ${x - b} ${m + b + 6} ${x - b} ${m + b}`, fill, 1.2);
-  sketch(g, `M${x - b + 2} ${m + h * .42}L${x + b - 2} ${m + h * .42}`, '', .8);
-  sketch(g, `M${x} ${m + h + 1}L${x} ${FLOOR}`, '', 1.2);
+  const r = 18, R = x + w, B = y + h, q = r * .45;
+  sketch(g, `M${x + r} ${y}C${x + w * .35} ${y} ${x + w * .65} ${y} ${R - r} ${y}C${R - q} ${y} ${R} ${y + q} ${R} ${y + r}`
+    + `C${R} ${y + h * .35} ${R} ${y + h * .65} ${R} ${B - r}C${R} ${B - q} ${R - q} ${B} ${R - r} ${B}`
+    + `C${x + w * .65} ${B} ${x + w * .35} ${B} ${x + r} ${B}C${x + q} ${B} ${x} ${B - q} ${x} ${B - r}`
+    + `C${x} ${y + h * .65} ${x} ${y + h * .35} ${x} ${y + r}C${x} ${y + q} ${x + q} ${y} ${x + r} ${y}`, fill);
+  sketch(g, `M${x + 1} ${y + bar}C${x + w * .3} ${y + bar} ${x + w * .7} ${y + bar} ${R - 1} ${y + bar}`);
+  [0, 1, 2].forEach(i => circle(g, x + 24 + i * 20, y + bar / 2, 4.5, '', .7));
+  sketch(g, `M${px} ${py}L${px + 26 * k} ${py + 22 * k}L${px} ${py + 44 * k}`, '', 1.2);
+  sketch(g, `M${px + 38 * k} ${py + 46 * k}L${px + 76 * k} ${py + 46 * k}`, '', 1.2);
 }
-singer(826, 84, 1, 'var(--card)');
-singer(1094, 84, 1, 'var(--card)');
-singer(960, 52, 1.16, 'var(--vtint)', 'lead'); // the lead, in front
-const stage = document.getElementById('art').appendChild(document.createElementNS(NS, 'g'));
-sketch(stage, `M724 ${FLOOR + 2}C860 ${FLOOR + 1} 1060 ${FLOOR + 3} 1196 ${FLOOR + 2}`);
+terminal(712, 72, 236, 206, 36, 738, 146, .82, 'var(--card)');
+terminal(972, 72, 236, 206, 36, 1116, 146, .82, 'var(--card)');
+terminal(822, 122, 276, 226, 42, 884, 212, 1.75, 'var(--vtint)', 'lead'); // the lead, in front
 </script>
 </html>
