@@ -27,7 +27,7 @@ fi
 # --- packages ---
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq tmux zsh curl git >/dev/null
+apt-get install -y -qq tmux zsh curl git gcc libc6-dev >/dev/null
 echo "packages: $(tmux -V), $(zsh --version)"
 
 # --- user account (passwordless, sudo, zsh login shell) ---
