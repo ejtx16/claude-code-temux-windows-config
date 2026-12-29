@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
-  <img src="assets/banner-light.png" width="100%" alt="trio: tmux run in one. Type t to open one terminal with four panes: test, plan, code and docs.">
+  <img src="assets/banner-light.png" width="100%" alt="trio: tmux run in one. A hand-drawn trio of singers, each at a microphone.">
 </picture>
 
 # trio: tmux run in one

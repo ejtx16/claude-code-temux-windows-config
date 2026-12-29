@@ -1,125 +1,72 @@
 <!doctype html>
 <!-- Source of banner-light.png and banner-dark.png (add ?dark for the dark one).
-     Render at 1280x480, 2x, with a transparent background. -->
+     Render at 1280x420, 2x, with a transparent background. -->
 <html lang="en" data-theme="light">
 <meta charset="utf-8">
 <title>trio banner</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500&family=Patrick+Hand&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=block">
 <style>
-:root,[data-theme="light"]{--bg:#fcfcfa;--ink:#17171c;--body:#565b63;--card:#f0efea;--line:#dad9d3;--arrow:#9aa0a6;--violet:#5b3cc4;--vline:#a08ae8;--vtint:#f4f0fe}
-[data-theme="dark"]{--bg:#121216;--ink:#f1f0ec;--body:#b4b7bd;--card:#1d1d23;--line:#33333b;--arrow:#6b6f76;--violet:#b9a6ff;--vline:#6f58c9;--vtint:#221c38}
+:root,[data-theme="light"]{--ink:#17171c;--body:#565b63;--card:#f0efea;--violet:#5b3cc4;--vtint:#f4f0fe}
+[data-theme="dark"]{--ink:#f1f0ec;--body:#b4b7bd;--card:#1d1d23;--violet:#b9a6ff;--vtint:#221c38}
 html,body{margin:0;background:transparent;overflow:hidden}
-svg{display:block;width:1280px;height:480px}
-text{fill:var(--ink);font-family:'Patrick Hand',cursive}
-.name{font:500 176px 'DM Sans',Arial,sans-serif;letter-spacing:-7px}
-.means{font:400 46px 'DM Sans',Arial,sans-serif;letter-spacing:-.8px;fill:var(--body)}
+svg{display:block;width:1280px;height:420px}
+text{font-family:'DM Sans',Arial,sans-serif;fill:var(--ink)}
+.name{font-size:184px;font-weight:500;letter-spacing:-7px}
+.means{font-size:48px;letter-spacing:-.8px;fill:var(--body)}
 .means tspan{font-weight:700;fill:var(--ink)}
-.role{font-size:34px}.does{font-size:26px;fill:var(--body)}.hint{font-size:28px;fill:var(--body)}
-.key{font:500 44px 'JetBrains Mono',monospace}
-.hot{fill:var(--violet)}
-path{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-path.soft{stroke:var(--arrow)}path.hot{stroke:var(--violet);fill:none}path.hatch{stroke:var(--arrow);stroke-width:1.5;opacity:.6}
+path{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.lead path{stroke:var(--violet)}
 </style>
-<svg viewBox="0 0 1280 480" role="img" aria-label="trio: tmux run in one">
-  <rect width="1280" height="480" rx="28" fill="var(--card)"/>
-  <text class="name" x="64" y="226">trio</text>
-  <text class="means" x="72" y="306"><tspan>t</tspan>mux <tspan>r</tspan>un <tspan>i</tspan>n <tspan>o</tspan>ne</text>
+<svg viewBox="0 0 1280 420" role="img" aria-label="trio: tmux run in one">
+  <rect width="1280" height="420" rx="28" fill="var(--card)"/>
+  <text class="name" x="80" y="238">trio</text>
+  <text class="means" x="88" y="322"><tspan>t</tspan>mux <tspan>r</tspan>un <tspan>i</tspan>n <tspan>o</tspan>ne</text>
   <g id="art"></g>
 </svg>
 <script>
 if (location.search.includes('dark')) document.documentElement.dataset.theme = 'dark';
-const art = document.getElementById('art');
+const NS = 'http://www.w3.org/2000/svg';
 let seed = 11; // fixed, so every render draws the same lines
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const j = a => (rnd() - .5) * 2 * a;
-const add = (tag, attrs, text) => {
-  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
-  for (const k in attrs) e.setAttribute(k, attrs[k]);
-  if (text) e.textContent = text;
-  return art.appendChild(e);
-};
-const path = (d, cls = '') => add('path', { d, class: cls });
-const text = (x, y, s, cls, anchor = 'start') => add('text', { x, y, class: cls, 'text-anchor': anchor }, s);
 
-// A line drawn twice by hand, slightly bowed.
-function line(x1, y1, x2, y2, cls, a = 1.6) {
-  const len = Math.hypot(x2 - x1, y2 - y1), bow = Math.min(a, len / 40 + .4);
-  let d = '';
-  for (let n = 0; n < 2; n++) {
-    const at = t => `${x1 + (x2 - x1) * t + j(bow)} ${y1 + (y2 - y1) * t + j(bow)}`;
-    d += `M${at(0)}C${at(.35)} ${at(.7)} ${at(1)}`;
-  }
-  return path(d, cls);
+// Draws a path twice with every point slightly off, like a pen going over it.
+function sketch(g, d, fill, a = 1.6) {
+  const add = (d, style) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); if (style) e.setAttribute('style', style); g.appendChild(e); };
+  if (fill) add(d, `fill:${fill};stroke:none`);
+  const shaky = () => d.replace(/-?\d+(\.\d+)?/g, n => (+n + j(a)).toFixed(1));
+  add(shaky() + shaky());
 }
-// A rounded box drawn twice, with a flat fill underneath.
-function box(x, y, w, h, r, cls, fill) {
-  if (fill) add('rect', { x, y, width: w, height: h, rx: r, fill });
-  let d = '';
-  for (let n = 0; n < 2; n++) {
-    const p = (px, py) => `${x + px + j(1.7)} ${y + py + j(1.7)}`;
-    d += `M${p(r, 0)}C${p(w * .35, 0)} ${p(w * .7, 0)} ${p(w - r, 0)}Q${x + w} ${y} ${p(w, r)}`
-       + `C${p(w, h * .35)} ${p(w, h * .7)} ${p(w, h - r)}Q${x + w} ${y + h} ${p(w - r, h)}`
-       + `C${p(w * .7, h)} ${p(w * .35, h)} ${p(r, h)}Q${x} ${y + h} ${p(0, h - r)}`
-       + `C${p(0, h * .7)} ${p(0, h * .35)} ${p(0, r)}Q${x} ${y} ${p(r + 3, 0)}`;
-  }
-  return path(d, cls);
-}
-function ring(cx, cy, r, cls) {
-  let d = '';
-  for (let n = 0; n < 2; n++) {
-    const s = rnd() * 6, pts = [];
-    for (let i = 0; i <= 13; i++) { const t = s + i / 12 * 2 * Math.PI, q = r + j(r * .07); pts.push([cx + q * Math.cos(t), cy + q * Math.sin(t)]); }
-    d += `M${pts[0]}` + pts.slice(1, -1).map((p, i) => `Q${p} ${(p[0] + pts[i + 2][0]) / 2} ${(p[1] + pts[i + 2][1]) / 2}`).join('');
-  }
-  return path(d, cls);
-}
-function hatch(x, y, w, h, gap) {
-  for (let c = gap; c < w + h; c += gap) {
-    const x1 = Math.min(c, w), y1 = c - x1, y2 = Math.min(c, h), x2 = c - y2;
-    line(x + x1, y + y1, x + x2, y + y2, 'hatch', 1);
-  }
+function circle(g, x, y, r, fill) {
+  const k = r * .552;
+  sketch(g, `M${x} ${y - r}C${x + k} ${y - r} ${x + r} ${y - k} ${x + r} ${y}C${x + r} ${y + k} ${x + k} ${y + r} ${x} ${y + r}`
+    + `C${x - k} ${y + r} ${x - r} ${y + k} ${x - r} ${y}C${x - r} ${y - k} ${x - k} ${y - r} ${x} ${y - r}`, fill);
 }
 
-// The window: one terminal, four panes.
-const X = 640, Y = 52, W = 576, H = 376, T = 44, mx = X + W / 2, my = Y + T + (H - T) / 2;
-box(X, Y, W, H, 18, '', 'var(--bg)');
-line(X + 2, Y + T, X + W - 2, Y + T);
-hatch(X + 100, Y + 9, W - 118, T - 17, 11);
-[26, 50, 74].forEach(d => ring(X + d, Y + 23, 7));
-
-// Plan is lit: that is where work starts.
-const px = mx + 10, py = Y + T + 10, pw = W / 2 - 20, ph = (H - T) / 2 - 20;
-add('rect', { x: px, y: py, width: pw, height: ph, rx: 12, fill: 'var(--vtint)' });
-box(px, py, pw, ph, 12, 'hot');
-
-line(mx, Y + T + 3, mx, Y + H - 3);
-line(X + 3, my, X + W - 3, my);
-
-const pane = (x, y, role, does, hot) => { text(x + 28, y + 78, role, 'role' + (hot ? ' hot' : '')); text(x + 28, y + 114, does, 'does'); };
-pane(X, Y + T, 'test', 'checks it');
-pane(mx, Y + T, 'plan', 'starts here', true);
-pane(X, my, 'code', 'builds it');
-pane(mx, my, 'docs', 'explains it');
-
-// Doodles: tick, list, brackets, page.
-let ix = X + 196, iy = Y + T + 58;
-box(ix, iy, 56, 56, 10); line(ix + 13, iy + 30, ix + 25, iy + 42); line(ix + 25, iy + 42, ix + 62, iy - 4);
-ix = mx + 192; iy = Y + T + 53;
-[8, 30, 52].forEach(d => { ring(ix + 8, iy + d, 5, 'hot'); line(ix + 24, iy + d, ix + 58, iy + d, 'hot'); });
-ix = X + 192; iy = my + 56;
-line(ix + 18, iy + 4, ix, iy + 27); line(ix, iy + 27, ix + 18, iy + 50);
-line(ix + 40, iy - 2, ix + 28, iy + 56);
-line(ix + 50, iy + 4, ix + 68, iy + 27); line(ix + 68, iy + 27, ix + 50, iy + 50);
-ix = mx + 200; iy = my + 48;
-line(ix, iy, ix + 34, iy); line(ix + 34, iy, ix + 52, iy + 18); line(ix + 52, iy + 18, ix + 52, iy + 70);
-line(ix + 52, iy + 70, ix, iy + 70); line(ix, iy + 70, ix, iy); line(ix + 34, iy, ix + 34, iy + 18); line(ix + 34, iy + 18, ix + 52, iy + 18);
-[34, 46, 58].forEach(d => line(ix + 11, iy + d, ix + 41, iy + d, 'soft'));
-
-// Press t, get the window.
-text(74, 396, 'just type', 'hint');
-box(186, 354, 64, 64, 14, '', 'var(--bg)');
-text(218, 401, 't', 'key', 'middle');
-for (let n = 0; n < 2; n++) path(`M${272 + j(2)} ${392 + j(2)}C${380 + j(4)} ${430 + j(4)} ${500 + j(4)} ${420 + j(4)} ${612 + j(1)} ${352 + j(1)}`);
-line(612, 352, 588, 353); line(612, 352, 601, 374);
+const FLOOR = 358;
+// One singer with a microphone. s is the size, top is the top of the head.
+function singer(x, top, s, fill, cls = '') {
+  const g = document.createElementNS(NS, 'g');
+  g.setAttribute('class', cls);
+  document.getElementById('art').appendChild(g);
+  const r = 31 * s, neck = top + 2 * r + 5, w = 72 * s, leg = 36 * s, arm = neck + 62 * s, hip = neck + 112 * s;
+  sketch(g, `M${x - leg} ${FLOOR}C${x - leg} ${FLOOR - 30} ${x - leg} ${hip + 60} ${x - leg} ${hip + 44}`
+    + `C${x - leg} ${hip + 16} ${x - w} ${hip + 16} ${x - w} ${hip - 14}C${x - w} ${hip - 30} ${x - w} ${arm + 12} ${x - w} ${arm}`
+    + `C${x - w} ${neck + 22 * s} ${x - 40 * s} ${neck} ${x} ${neck}C${x + 40 * s} ${neck} ${x + w} ${neck + 22 * s} ${x + w} ${arm}`
+    + `C${x + w} ${arm + 12} ${x + w} ${hip - 30} ${x + w} ${hip - 14}C${x + w} ${hip + 16} ${x + leg} ${hip + 16} ${x + leg} ${hip + 44}`
+    + `C${x + leg} ${hip + 60} ${x + leg} ${FLOOR - 30} ${x + leg} ${FLOOR}`, fill);
+  circle(g, x, top + r, r, fill);
+  // microphone and stand
+  const m = neck + 28 * s, b = 13 * s, h = 44 * s;
+  sketch(g, `M${x - b} ${m + b}C${x - b} ${m - 4} ${x + b} ${m - 4} ${x + b} ${m + b}C${x + b} ${m + b + 6} ${x + b} ${m + h - b - 6} ${x + b} ${m + h - b}`
+    + `C${x + b} ${m + h + 4} ${x - b} ${m + h + 4} ${x - b} ${m + h - b}C${x - b} ${m + h - b - 6} ${x - b} ${m + b + 6} ${x - b} ${m + b}`, fill, 1.2);
+  sketch(g, `M${x - b + 2} ${m + h * .42}L${x + b - 2} ${m + h * .42}`, '', .8);
+  sketch(g, `M${x} ${m + h + 1}L${x} ${FLOOR}`, '', 1.2);
+}
+singer(826, 84, 1, 'var(--card)');
+singer(1094, 84, 1, 'var(--card)');
+singer(960, 52, 1.16, 'var(--vtint)', 'lead'); // the lead, in front
+const stage = document.getElementById('art').appendChild(document.createElementNS(NS, 'g'));
+sketch(stage, `M724 ${FLOOR + 2}C860 ${FLOOR + 1} 1060 ${FLOOR + 3} 1196 ${FLOOR + 2}`);
 </script>
 </html>
