@@ -3,11 +3,23 @@
   <img src="assets/banner-light.png" width="100%" alt="trio: tmux run in one. A hand-drawn puzzle cube with a terminal prompt on each of its three faces.">
 </picture>
 
-# trio: tmux run in one
+<img src="assets/screenshot.webp" width="100%" alt="trio after a finished feature workflow: the test, plan, code and docs panes side by side in one terminal, each on its own branch.">
 
-**trio** is short for "**t**mux **r**un **i**n **o**ne". It opens four Claude Code
-sessions in one terminal: one tests, one plans, one codes, one writes docs. Type `t` in
-your project to start, and trio passes the work from pane to pane.
+# trio: tmux run in one, built for an ADHD setup
+
+**One letter to start. Four Claude Code sessions in one terminal. Less to keep in your head.**
+
+**trio** is short for "**t**mux **r**un **i**n **o**ne". One session tests, one plans, one
+codes and one writes docs. Type `t` in your project to start, and trio passes the work from
+pane to pane.
+
+Why it suits an ADHD brain:
+
+- **Easy to start.** One letter opens everything, already laid out.
+- **Nothing hidden.** All four sessions stay on one screen, so there are no tabs to lose.
+- **No "where was I?"** The bar at the bottom shows the current step, and each session
+  leaves a note for the next one.
+- **Safe to wander off.** Your own files don't change until you type `/t:merge`.
 
 Works on Windows (through WSL) and macOS. You need a Claude account.
 
