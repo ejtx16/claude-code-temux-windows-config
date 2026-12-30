@@ -3,8 +3,6 @@
   <img src="assets/banner-light.png" width="100%" alt="trio: tmux run in one. A hand-drawn puzzle cube with a terminal prompt on each of its three faces.">
 </picture>
 
-<img src="assets/screenshot.webp" width="100%" alt="trio after a finished feature workflow: the test, plan, code and docs panes side by side in one terminal, each on its own branch.">
-
 # trio: tmux run in one, built for an ADHD setup
 
 **One letter to start. Four Claude Code sessions in one terminal. Less to keep in your head.**
@@ -22,6 +20,8 @@ Why it suits an ADHD brain:
 - **Safe to wander off.** Your own files don't change until you type `/t:merge`.
 
 Works on Windows (through WSL) and macOS. You need a Claude account.
+
+<img src="assets/screenshot.webp" width="100%" alt="trio after a finished feature workflow: the test, plan, code and docs panes side by side in one terminal, each on its own branch.">
 
 ## 1. Install
 
